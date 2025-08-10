@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Shop Acquisition Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            background: #e9ecef;
+        }
+
+        .tab-button.active {
+            background: white;
+            border-bottom-color: #007bff;
+            color: #007bff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid #007bff;
+        }
+
+        .metric-card h3 {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .financial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .financial-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .financial-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .valuation-results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .result-card h4 {
+            color: #6c757d;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .result-card:first-child .result-value {
+            color: #28a745;
+        }
+
+        .result-card:last-child .result-value {
+            color: #007bff;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .risk-category {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .risk-category h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .risk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .risk-item label {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .risk-item select {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #e9ecef;
+            border-radius: 3px;
+        }
+
+        .simulation-status {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .simulation-status h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .simulation-results {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-metric {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .result-metric h4 {
+            color: #6c757d;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .result-metric .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .checklist-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .checklist-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 12px;
+            margin-top: 2px;
+            transform: scale(1.2);
+        }
+
+        .checklist-item label {
+            flex: 1;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        .backend-status {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #28a745;
+        }
+
+        .backend-status h3 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .backend-status p {
+            margin-bottom: 5px;
+            color: #155724;
+        }
+
+        .backend-status code {
+            background: #d4edda;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 14px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .financial-grid, .dashboard-grid, .risk-grid, .checklist-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .valuation-results {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Machine Shop Acquisition Analyzer</h1>
+            <p>Comprehensive decision support tool with Monte Carlo simulation</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-button" onclick="showTab('financial')">💰 Financial Analysis</button>
+            <button class="tab-button" onclick="showTab('risk')">⚠️ Risk Assessment</button>
+            <button class="tab-button" onclick="showTab('monte-carlo')">🎲 Monte Carlo</button>
+            <button class="tab-button" onclick="showTab('checklist')">✅ Checklist</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>Analysis Dashboard</h2>
+            
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <h3>Business Value</h3>
+                    <div class="metric-value" id="dashboard-value">$0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>SDE</h3>
+                    <div class="metric-value" id="dashboard-sde">$0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Risk Level</h3>
+                    <div class="metric-value" id="dashboard-risk">3.1/5</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Recommendation</h3>
+                    <div class="metric-value" id="dashboard-recommendation">Pending</div>
+                </div>
+            </div>
+
+            <div class="simulation-status">
+                <h3>Quick Start Guide</h3>
+                <ol>
+                    <li>Complete the <strong>Financial Analysis</strong> with revenue and expense data</li>
+                    <li>Assess risks in the <strong>Risk Assessment</strong> section</li>
+                    <li>Run the <strong>Monte Carlo Simulation</strong> for probabilistic analysis</li>
+                    <li>Use the <strong>Checklist</strong> for comprehensive due diligence</li>
+                </ol>
+            </div>
+
+            <!-- Backend Status -->
+            <div class="backend-status">
+                <h3>System Status</h3>
+                <p>Monte Carlo engine: <span id="backend-status">Ready for simulation</span></p>
+                <p>Analysis framework: <code>Operational</code></p>
+                <p>Decision support: <code>Active</code></p>
+            </div>
+        </div>
+
+        <!-- Financial Analysis Tab -->
+        <div id="financial" class="tab-content">
+            <h2>Financial Analysis</h2>
+            
+            <div class="financial-grid">
+                <div class="financial-section">
+                    <h3>2023 Financials</h3>
+                    <div class="form-group">
+                        <label>Revenue</label>
+                        <input type="number" id="revenue-2023" placeholder="Enter 2023 revenue">
+                    </div>
+                    <div class="form-group">
+                        <label>Gross Profit</label>
+                        <input type="number" id="gross-profit-2023" placeholder="Enter 2023 gross profit">
+                    </div>
+                    <div class="form-group">
+                        <label>Operating Expenses</label>
+                        <input type="number" id="operating-expenses-2023" placeholder="Enter 2023 operating expenses">
+                    </div>
+                </div>
+
+                <div class="financial-section">
+                    <h3>2024 Financials</h3>
+                    <div class="form-group">
+                        <label>Revenue</label>
+                        <input type="number" id="revenue-2024" placeholder="Enter 2024 revenue">
+                    </div>
+                    <div class="form-group">
+                        <label>Gross Profit</label>
+                        <input type="number" id="gross-profit-2024" placeholder="Enter 2024 gross profit">
+                    </div>
+                    <div class="form-group">
+                        <label>Operating Expenses</label>
+                        <input type="number" id="operating-expenses-2024" placeholder="Enter 2024 operating expenses">
+                    </div>
+                </div>
+
+                <div class="financial-section">
+                    <h3>2025 Projections</h3>
+                    <div class="form-group">
+                        <label>Revenue</label>
+                        <input type="number" id="revenue-2025" placeholder="Enter 2025 projected revenue">
+                    </div>
+                    <div class="form-group">
+                        <label>Gross Profit</label>
+                        <input type="number" id="gross-profit-2025" placeholder="Enter 2025 projected gross profit">
+                    </div>
+                    <div class="form-group">
+                        <label>Operating Expenses</label>
+                        <input type="number" id="operating-expenses-2025" placeholder="Enter 2025 projected operating expenses">
+                    </div>
+                </div>
+            </div>
+
+            <div class="financial-section">
+                <h3>Valuation</h3>
+                <div class="form-group">
+                    <label>Valuation Multiple</label>
+                    <select id="valuation-multiple">
+                        <option value="2.5">2.5x (Conservative)</option>
+                        <option value="3.0">3.0x (Below Market)</option>
+                        <option value="3.5" selected>3.5x (Market Average)</option>
+                        <option value="4.0">4.0x (Above Market)</option>
+                        <option value="4.5">4.5x (Premium)</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="calculateFinancials()">Calculate SDE & Valuation</button>
+
+                <div class="valuation-results">
+                    <div class="result-card">
+                        <h4>Calculated SDE</h4>
+                        <div class="result-value" id="calculated-sde">$0</div>
+                    </div>
+                    <div class="result-card">
+                        <h4>Business Value</h4>
+                        <div class="result-value" id="business-value">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Assessment Tab -->
+        <div id="risk" class="tab-content">
+            <h2>Risk Assessment Matrix</h2>
+            
+            <div class="risk-grid">
+                <div class="risk-category">
+                    <h4>Financial Risks</h4>
+                    <div class="risk-item">
+                        <label>Revenue Concentration</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Cash Flow Volatility</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Debt Levels</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="risk-category">
+                    <h4>Operational Risks</h4>
+                    <div class="risk-item">
+                        <label>Key Person Dependency</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Equipment Condition</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Supply Chain Issues</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="risk-category">
+                    <h4>Market Risks</h4>
+                    <div class="risk-item">
+                        <label>Industry Competition</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Economic Sensitivity</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Technology Disruption</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="risk-category">
+                    <h4>Legal & Regulatory</h4>
+                    <div class="risk-item">
+                        <label>Regulatory Compliance</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Environmental Liabilities</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                    <div class="risk-item">
+                        <label>Legal Disputes</label>
+                        <select onchange="updateRiskScore()">
+                            <option value="1">Very Low (1)</option>
+                            <option value="2">Low (2)</option>
+                            <option value="3" selected>Medium (3)</option>
+                            <option value="4">High (4)</option>
+                            <option value="5">Very High (5)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monte Carlo Tab -->
+        <div id="monte-carlo" class="tab-content">
+            <h2>Monte Carlo Simulation</h2>
+            
+            <div class="simulation-status">
+                <h3>Simulation Status</h3>
+                <p>This simulation performs probabilistic analysis of your acquisition decision using advanced statistical modeling.</p>
+                <button class="btn" id="simulation-button" onclick="runMonteCarloSimulation()">🎲 Run Monte Carlo Analysis</button>
+                <p id="simulation-status">Ready to run simulation</p>
+            </div>
+
+            <div id="simulation-results" class="simulation-results">
+                <h3>Simulation Results</h3>
+                <div class="results-grid">
+                    <div class="result-metric">
+                        <h4>Mean Valuation</h4>
+                        <div class="value" id="mean-valuation">$0</div>
+                    </div>
+                    <div class="result-metric">
+                        <h4>Std Deviation</h4>
+                        <div class="value" id="std-valuation">$0</div>
+                    </div>
+                    <div class="result-metric">
+                        <h4>5th Percentile</h4>
+                        <div class="value" id="p5-valuation">$0</div>
+                    </div>
+                    <div class="result-metric">
+                        <h4>95th Percentile</h4>
+                        <div class="value" id="p95-valuation">$0</div>
+                    </div>
+                    <div class="result-metric">
+                        <h4>Risk Score</h4>
+                        <div class="value" id="risk-score">0.0</div>
+                    </div>
+                    <div class="result-metric">
+                        <h4>Confidence</h4>
+                        <div class="value" id="confidence-level">0%</div>
+                    </div>
+                </div>
+                <div id="recommendation-text"></div>
+            </div>
+        </div>
+
+        <!-- Checklist Tab -->
+        <div id="checklist" class="tab-content">
+            <h2>Due Diligence Checklist</h2>
+            
+            <div class="checklist-grid">
+                <div class="checklist-section">
+                    <h3>Financial Due Diligence</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="financial-1">
+                        <label for="financial-1">Review 3 years of audited financial statements</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="financial-2">
+                        <label for="financial-2">Analyze cash flow patterns and seasonality</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="financial-3">
+                        <label for="financial-3">Verify accounts receivable aging</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="financial-4">
+                        <label for="financial-4">Review inventory valuation and turnover</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="financial-5">
+                        <label for="financial-5">Assess debt structure and covenants</label>
+                    </div>
+                </div>
+
+                <div class="checklist-section">
+                    <h3>Operational Assessment</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="operational-1">
+                        <label for="operational-1">Inspect all machinery and equipment</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="operational-2">
+                        <label for="operational-2">Review maintenance records and schedules</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="operational-3">
+                        <label for="operational-3">Evaluate production capacity and utilization</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="operational-4">
+                        <label for="operational-4">Assess quality control processes</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="operational-5">
+                        <label for="operational-5">Review supplier relationships and contracts</label>
+                    </div>
+                </div>
+
+                <div class="checklist-section">
+                    <h3>Legal & Regulatory</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="legal-1">
+                        <label for="legal-1">Verify business licenses and permits</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="legal-2">
+                        <label for="legal-2">Review environmental compliance records</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="legal-3">
+                        <label for="legal-3">Check for pending litigation or disputes</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="legal-4">
+                        <label for="legal-4">Review insurance coverage and claims history</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="legal-5">
+                        <label for="legal-5">Assess intellectual property assets</label>
+                    </div>
+                </div>
+
+                <div class="checklist-section">
+                    <h3>Market & Strategic</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="market-1">
+                        <label for="market-1">Analyze customer concentration and retention</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="market-2">
+                        <label for="market-2">Evaluate competitive positioning</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="market-3">
+                        <label for="market-3">Assess market growth trends and outlook</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="market-4">
+                        <label for="market-4">Review pricing strategy and margins</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="market-5">
+                        <label for="market-5">Identify synergy opportunities</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 Machine Shop Acquisition Analyzer. Professional business evaluation tool.</p>
+        </div>
+    </div>
+
+    <script>
+        // Global data storage
+        let analysisData = {
+            financial: {
+                revenue_2023: 0,
+                revenue_2024: 0,
+                revenue_2025: 0,
+                gross_profit_2023: 0,
+                gross_profit_2024: 0,
+                gross_profit_2025: 0,
+                operating_expenses_2023: 0,
+                operating_expenses_2024: 0,
+                operating_expenses_2025: 0,
+                valuation_multiple: 3.5,
+                sde: 0,
+                business_value: 0
+            },
+            risks: {}
+        };
+
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Financial calculations
+        function calculateFinancials() {
+            // Get input values
+            const revenue2025 = parseFloat(document.getElementById('revenue-2025').value) || 0;
+            const grossProfit2025 = parseFloat(document.getElementById('gross-profit-2025').value) || 0;
+            const operatingExpenses2025 = parseFloat(document.getElementById('operating-expenses-2025').value) || 0;
+            const multiple = parseFloat(document.getElementById('valuation-multiple').value) || 3.5;
+
+            // Calculate SDE (Seller's Discretionary Earnings)
+            const sde = grossProfit2025 - operatingExpenses2025;
+            const businessValue = sde * multiple;
+
+            // Update display
+            document.getElementById('calculated-sde').textContent = '$' + sde.toLocaleString();
+            document.getElementById('business-value').textContent = '$' + businessValue.toLocaleString();
+            
+            // Update dashboard
+            document.getElementById('dashboard-sde').textContent = '$' + sde.toLocaleString();
+            document.getElementById('dashboard-value').textContent = '$' + businessValue.toLocaleString();
+
+            // Store in global data
+            analysisData.financial.sde = sde;
+            analysisData.financial.business_value = businessValue;
+            analysisData.financial.revenue_2025 = revenue2025;
+            analysisData.financial.gross_profit_2025 = grossProfit2025;
+            analysisData.financial.operating_expenses_2025 = operatingExpenses2025;
+            analysisData.financial.valuation_multiple = multiple;
+
+            // Update recommendation
+            updateRecommendation();
+        }
+
+        // Risk assessment
+        function updateRiskScore() {
+            const riskSelects = document.querySelectorAll('#risk select');
+            let totalScore = 0;
+            let riskData = {};
+
+            riskSelects.forEach((select, index) => {
+                const value = parseInt(select.value);
+                totalScore += value;
+                riskData[`risk_${index}`] = value;
+            });
+
+            const avgRisk = (totalScore / 12).toFixed(1);
+            document.getElementById('dashboard-risk').textContent = avgRisk + '/5';
+            
+            analysisData.risks = riskData;
+            updateRecommendation();
+        }
+
+        // Update recommendation based on analysis
+        function updateRecommendation() {
+            const sde = analysisData.financial.sde;
+            const riskLevel = parseFloat(document.getElementById('dashboard-risk').textContent.split('/')[0]);
+            
+            let recommendation = 'Pending';
+            
+            if (sde > 0) {
+                if (riskLevel <= 2.5 && sde > 300000) {
+                    recommendation = 'Strong Buy';
+                } else if (riskLevel <= 3.5 && sde > 200000) {
+                    recommendation = 'Buy';
+                } else if (riskLevel <= 4.0) {
+                    recommendation = 'Hold';
+                } else {
+                    recommendation = 'Pass';
+                }
+            }
+            
+            document.getElementById('dashboard-recommendation').textContent = recommendation;
+        }
+
+        // Run Monte Carlo simulation (standalone version)
+        async function runMonteCarloSimulation() {
+            if (analysisData.financial.sde <= 0) {
+                alert('Please complete financial analysis first');
+                return;
+            }
+
+            document.getElementById('simulation-button').textContent = 'Running Simulation...';
+            document.getElementById('simulation-button').disabled = true;
+            document.getElementById('simulation-status').textContent = 'Processing 10,000 iterations...';
+
+            try {
+                // Simulate delay for realistic experience
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Run local Monte Carlo simulation
+                const results = runLocalMonteCarloSimulation();
+                displaySimulationResults(results);
+                
+                document.getElementById('simulation-status').textContent = 'Simulation completed successfully';
+            } catch (error) {
+                alert('Simulation error: ' + error.message);
+                console.error('Simulation error:', error);
+                document.getElementById('simulation-status').textContent = 'Simulation failed';
+            } finally {
+                document.getElementById('simulation-button').textContent = '🎲 Run Monte Carlo Analysis';
+                document.getElementById('simulation-button').disabled = false;
+            }
+        }
+
+        // Local Monte Carlo simulation
+        function runLocalMonteCarloSimulation() {
+            const baseSDE = analysisData.financial.sde;
+            const baseValue = analysisData.financial.business_value;
+            const iterations = 10000;
+            
+            // Calculate risk adjustment
+            const riskScores = Object.values(analysisData.risks);
+            const avgRisk = riskScores.length > 0 ? riskScores.reduce((a, b) => a + b, 0) / riskScores.length : 3.0;
+            const riskMultiplier = 1.0 - (avgRisk - 3.0) * 0.1;
+            
+            const valuations = [];
+            
+            for (let i = 0; i < iterations; i++) {
+                // Add randomness to SDE (±20% variation)
+                const sdeVariation = 0.8 + Math.random() * 0.4;
+                const simulatedSDE = baseSDE * sdeVariation * riskMultiplier;
+                
+                // Add randomness to multiple (±15% variation)
+                const multipleVariation = 0.85 + Math.random() * 0.3;
+                const simulatedMultiple = (baseValue / baseSDE) * multipleVariation;
+                
+                // Calculate simulated valuation
+                const simulatedValuation = Math.max(0, simulatedSDE * simulatedMultiple);
+                valuations.push(simulatedValuation);
+            }
+            
+            // Calculate statistics
+            valuations.sort((a, b) => a - b);
+            const mean = valuations.reduce((a, b) => a + b, 0) / valuations.length;
+            const variance = valuations.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / valuations.length;
+            const std = Math.sqrt(variance);
+            const p5 = valuations[Math.floor(0.05 * valuations.length)];
+            const p95 = valuations[Math.floor(0.95 * valuations.length)];
+            
+            // Calculate confidence and recommendation
+            const confidenceLevel = Math.max(0, Math.min(100, 100 - (std / mean * 100)));
+            
+            let recommendation, keyInsight;
+            if (avgRisk <= 2.5 && mean > baseValue * 0.9) {
+                recommendation = "Strong Buy";
+                keyInsight = "Low risk profile with stable valuation projections";
+            } else if (avgRisk <= 3.5 && mean > baseValue * 0.8) {
+                recommendation = "Buy";
+                keyInsight = "Moderate risk with acceptable return potential";
+            } else if (avgRisk <= 4.0) {
+                recommendation = "Hold";
+                keyInsight = "Higher risk requires careful consideration";
+            } else {
+                recommendation = "Pass";
+                keyInsight = "Risk level too high for recommended investment";
+            }
+            
+            return {
+                mean_valuation: mean,
+                std_valuation: std,
+                percentile_5: p5,
+                percentile_95: p95,
+                risk_score: avgRisk,
+                confidence_level: confidenceLevel,
+                recommendation: recommendation,
+                key_insight: keyInsight
+            };
+        }
+
+        // Display simulation results
+        function displaySimulationResults(results) {
+            document.getElementById('simulation-results').style.display = 'block';
+            
+            document.getElementById('mean-valuation').textContent = '$' + Math.round(results.mean_valuation).toLocaleString();
+            document.getElementById('std-valuation').textContent = '$' + Math.round(results.std_valuation).toLocaleString();
+            document.getElementById('p5-valuation').textContent = '$' + Math.round(results.percentile_5).toLocaleString();
+            document.getElementById('p95-valuation').textContent = '$' + Math.round(results.percentile_95).toLocaleString();
+            document.getElementById('risk-score').textContent = results.risk_score.toFixed(2);
+            document.getElementById('confidence-level').textContent = Math.round(results.confidence_level) + '%';
+            
+            // Display recommendation
+            const recommendationDiv = document.getElementById('recommendation-text');
+            recommendationDiv.innerHTML = `
+                <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h4 style="color: #1976d2; margin-bottom: 10px;">Monte Carlo Analysis Recommendation</h4>
+                    <p><strong>Decision:</strong> ${results.recommendation}</p>
+                    <p><strong>Confidence:</strong> ${Math.round(results.confidence_level)}%</p>
+                    <p><strong>Key Insight:</strong> ${results.key_insight}</p>
+                </div>
+            `;
+        }
+
+        // Initialize risk scores on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRiskScore();
+        });
+    </script>
+</body>
+</html>
+
